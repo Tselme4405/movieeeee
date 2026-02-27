@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { YelllowStarIcon } from "../_icons/YellowStarIcon";
+import { YellowStarIcon } from "../_icons/YellowStarIcon";
 import MoreLikeThis from "./MoreLikeThis";
 import { useEffect, useState } from "react";
 import { Loader2, Play, X } from "lucide-react";
@@ -22,27 +22,25 @@ export default function Details({ id }) {
     const fetchMovieData = async () => {
       try {
         setLoading(true);
-        
+
         const movieRes = await fetch(`${BASE_URL}/movie/${id}?language=en-US`, {
           headers: { Authorization: `Bearer ${ACCESS_TOKEN}` },
         });
         const movieData = await movieRes.json();
 
-        
         const creditsRes = await fetch(
           `${BASE_URL}/movie/${id}/credits?language=en-US`,
           {
             headers: { Authorization: `Bearer ${ACCESS_TOKEN}` },
-          },
+          }
         );
         const creditsData = await creditsRes.json();
 
-        
         const videosRes = await fetch(
           `${BASE_URL}/movie/${id}/videos?language=en-US`,
           {
             headers: { Authorization: `Bearer ${ACCESS_TOKEN}` },
-          },
+          }
         );
         const videosData = await videosRes.json();
 
@@ -67,9 +65,8 @@ export default function Details({ id }) {
     );
   if (!movie) return <div className="text-center p-10">Movie not found</div>;
 
-  
   const director = credits?.crew?.find(
-    (person) => person.job === "Director",
+    (person) => person.job === "Director"
   )?.name;
   const writers = credits?.crew
     ?.filter((person) => ["Screenplay", "Writer", "Story"].includes(person.job))
@@ -80,16 +77,15 @@ export default function Details({ id }) {
     .map((c) => c.name)
     .join(" · ");
 
-  
   const trailer =
     videos?.results?.find(
       (video) =>
         video.type === "Trailer" &&
         video.site === "YouTube" &&
-        video.official === true,
+        video.official === true
     ) ||
     videos?.results?.find(
-      (video) => video.type === "Teaser" && video.site === "YouTube",
+      (video) => video.type === "Teaser" && video.site === "YouTube"
     );
 
   const formatDuration = (minutes) => {
@@ -101,7 +97,6 @@ export default function Details({ id }) {
   return (
     <>
       <div className="flex flex-col items-center py-10 px-4 gap-8">
-        
         <div className="flex w-full max-w-[1080px] justify-between items-end">
           <div className="flex flex-col gap-2">
             <h1 className="text-4xl font-bold">{movie.title}</h1>
@@ -116,7 +111,7 @@ export default function Details({ id }) {
               Rating
             </p>
             <div className="flex items-center gap-1">
-              <YelllowStarIcon />
+              <YellowStarIcon />
               <div className="flex items-baseline">
                 <span className="text-xl font-bold">
                   {movie.vote_average?.toFixed(1)}
@@ -130,16 +125,14 @@ export default function Details({ id }) {
           </div>
         </div>
 
-        
         <div className="flex gap-8 w-full max-w-[1080px] h-[430px]">
-         
           <div
             className="w-[290px] h-full bg-cover bg-center rounded-lg shadow-lg"
             style={{
               backgroundImage: `url(${IMAGE_BASE}${movie.poster_path})`,
             }}
           />
-          
+
           <div
             className="flex-1 h-full bg-cover bg-center rounded-lg relative group overflow-hidden cursor-pointer"
             style={{
@@ -162,7 +155,6 @@ export default function Details({ id }) {
           </div>
         </div>
 
-       
         <div className="w-full max-w-[1080px] flex flex-col gap-6">
           <div className="flex gap-2">
             {movie.genres?.map((genre) => (
@@ -194,13 +186,11 @@ export default function Details({ id }) {
           </div>
         </div>
 
-        
         <div className="w-full max-w-[1080px]">
           <MoreLikeThis id={id} />
         </div>
       </div>
 
-    
       {showTrailer && trailer && (
         <div
           className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
