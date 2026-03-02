@@ -44,7 +44,6 @@ export default function GenreDetails() {
       <div>
         <Separator className="my-4" />
       </div>
-      {/* <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full max-w-[537px]"> */}
       <div className="flex flex-wrap gap-2 w-full max-w-[387px]">
         {genre.map((genre, index) => {
           return (

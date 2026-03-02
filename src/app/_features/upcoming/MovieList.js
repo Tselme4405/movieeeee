@@ -50,7 +50,9 @@ export default function MovieList(props) {
   return (
     <div className="w-[1440px] max-w-[1440px] flex flex-col gap-8">
       <div className="flex justify-between px-[80px]">
-        <p className="text-[24px]">{type.replaceAll("_", " ").toUpperCase()}</p>
+        <p className="text-[#09090B] font-inter text-[24px] not-italic font-semibold leading-[32px] tracking-[-0.6px]">
+          {type.replaceAll("_", " ").toUpperCase()}
+        </p>
         <button
           className="flex items-center gap-2 text-[14px]"
           onClick={HandleSeeMoreButton}

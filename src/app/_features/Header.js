@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import Link from "next/link"; // Энийг нэмнэ
+import Link from "next/link";
 import Genre from "../_components/Genre";
 import { ChevronDown } from "../_icons/ChevronDown";
 import { FilmIcon } from "../_icons/FilmIcon";
@@ -20,20 +20,16 @@ const ACCESS_TOKEN =
 
 export default function Header() {
   const [searchValue, setSearchValue] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
+  const [searchResults, setSearchResults] = useState([]); // JS: type бичихгүй
   const [isOpen, setIsOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const searchContainerRef = useRef(null);
+  const searchContainerRef = useRef(null); // JS: generic бичихгүй
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldUseDark = savedTheme ? savedTheme === "dark" : prefersDark;
-
-    document.documentElement.classList.toggle("dark", shouldUseDark);
-    setIsDarkMode(shouldUseDark);
+    document.documentElement.classList.remove("dark");
+    localStorage.setItem("theme", "light");
+    setIsDarkMode(false);
   }, []);
-
   useEffect(() => {
     const searchMovies = async () => {
       if (searchValue.trim().length === 0) {
@@ -43,7 +39,9 @@ export default function Header() {
 
       try {
         const res = await fetch(
-          `${BASE_URL}/search/movie?query=${searchValue}&language=en-US&page=1`,
+          `${BASE_URL}/search/movie?query=${encodeURIComponent(
+            searchValue,
+          )}&language=en-US&page=1`,
           {
             headers: {
               Authorization: `Bearer ${ACCESS_TOKEN}`,
@@ -51,6 +49,7 @@ export default function Header() {
             },
           },
         );
+
         const data = await res.json();
         setSearchResults(data.results?.slice(0, 5) || []);
         setIsOpen(true);
@@ -75,6 +74,7 @@ export default function Header() {
         setIsOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
@@ -98,7 +98,8 @@ export default function Header() {
         </Link>
 
         <div className="flex gap-4 items-center">
-          <div className="flex items-center border border-gray-200 dark:border-gray-700 rounded-md px-3 py-1.5 justify-center gap-1 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer">
+          {/* Genre */}
+          <div className="flex items-center border border-gray-200 dark:border-gray-700 rounded-md px-3 py-2 justify-center gap-1 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer">
             <ChevronDown className="text-black dark:text-white" />
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center justify-center outline-none font-medium cursor-pointer">
@@ -110,8 +111,10 @@ export default function Header() {
             </DropdownMenu>
           </div>
 
+          {/* Search */}
           <div ref={searchContainerRef} className="relative">
-            <div className="flex flex-row border border-gray-300 dark:border-gray-700 rounded-md gap-2 px-3 w-[379px] h-[40px] items-center focus-within:ring-2 focus-within:ring-blue-100 dark:bg-gray-900">
+            {/* INPUT-ийг томруулсан */}
+            <div className="flex flex-row border border-gray-300 dark:border-gray-700 rounded-lg gap-3 px-4 w-[520px] h-[48px] items-center focus-within:ring-2 focus-within:ring-blue-100 dark:bg-gray-900">
               <SearchIcon className="text-black dark:text-white" />
               <input
                 type="text"
@@ -119,21 +122,23 @@ export default function Header() {
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 onFocus={() => searchValue.length > 0 && setIsOpen(true)}
-                className="outline-none w-full bg-transparent text-sm text-black dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                className="outline-none w-full bg-transparent text-base text-black dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
               />
             </div>
 
             {isOpen && searchResults.length > 0 && (
-              <div className="absolute top-[45px] left-0 w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl z-50 overflow-hidden">
+              // DROPDOWN-ийг томруулсан
+              <div className="absolute top-[56px] left-0 w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl z-50 max-h-[520px] overflow-y-auto">
                 {searchResults.map((movie) => (
                   <div
                     key={movie.id}
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer border-b border-gray-200 dark:border-gray-700 last:border-none transition-colors"
+                    className="flex items-center gap-5 px-5 py-4 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer border-b border-gray-200 dark:border-gray-700 last:border-none transition-colors"
                   >
-                    <div className="w-10 h-14 bg-gray-200 rounded flex-shrink-0 overflow-hidden">
+                    {/* Poster-ийг томруулсан */}
+                    <div className="w-16 h-24 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
                       {movie.poster_path ? (
                         <img
-                          src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`}
+                          src={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}
                           alt={movie.title}
                           className="w-full h-full object-cover"
                         />
@@ -143,18 +148,22 @@ export default function Header() {
                         </div>
                       )}
                     </div>
+
+                    {/* Text-ийг томруулсан */}
                     <div className="flex flex-col overflow-hidden">
-                      <span className="text-sm font-semibold truncate text-black dark:text-white">
+                      <span className="text-lg font-semibold leading-snug truncate text-black dark:text-white">
                         {movie.title}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
                         {movie.release_date?.split("-")[0]}
                       </span>
                     </div>
                   </div>
                 ))}
+
+                {/* Footer-ийг томруулсан */}
                 <div
-                  className="p-2 text-center text-xs text-blue-500 hover:underline cursor-pointer bg-gray-50 dark:bg-gray-800"
+                  className="py-4 text-center text-sm font-medium text-blue-500 hover:underline cursor-pointer bg-gray-50 dark:bg-gray-800"
                   onClick={() => setIsOpen(false)}
                 >
                   See all results

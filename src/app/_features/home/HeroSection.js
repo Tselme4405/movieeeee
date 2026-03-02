@@ -20,7 +20,6 @@ export default function HeroSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  
   const [trailerKey, setTrailerKey] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -53,7 +52,6 @@ export default function HeroSection() {
     }
   };
 
- 
   const handlePlayTrailer = async (movieId) => {
     try {
       const res = await fetch(
@@ -108,7 +106,7 @@ export default function HeroSection() {
                 </div>
 
                 <div className="relative h-full flex items-center">
-                  <div className="container mx-auto px-10 max-w-3xl">
+                  <div className="container mx-auto px-10 max-w-3xl ml-[200px] mr-[350px]">
                     <p className="text-white/70 mb-2 font-medium">
                       Now Playing
                     </p>
@@ -125,7 +123,6 @@ export default function HeroSection() {
                       {movie.overview}
                     </p>
 
-                    
                     <button
                       onClick={() => handlePlayTrailer(movie.id)}
                       className="flex items-center gap-3 bg-white text-black px-8 py-3 rounded-lg font-bold hover:bg-gray-200 transition-all active:scale-95"
@@ -144,7 +141,6 @@ export default function HeroSection() {
         <CarouselNext className="absolute right-6 top-1/2 bg-black/40 text-white hover:bg-black border-none" />
       </Carousel>
 
-     
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm transition-opacity">
           <button
