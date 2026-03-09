@@ -130,8 +130,10 @@ export default function Header() {
               // DROPDOWN-ийг томруулсан
               <div className="absolute top-[56px] left-0 w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl z-50 max-h-[520px] overflow-y-auto">
                 {searchResults.map((movie) => (
-                  <div
+                  <Link
                     key={movie.id}
+                    href={`/movieDetails/${movie.id}`}
+                    onClick={() => setIsOpen(false)}
                     className="flex items-center gap-5 px-5 py-4 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer border-b border-gray-200 dark:border-gray-700 last:border-none transition-colors"
                   >
                     {/* Poster-ийг томруулсан */}
@@ -158,7 +160,7 @@ export default function Header() {
                         {movie.release_date?.split("-")[0]}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 ))}
 
                 {/* Footer-ийг томруулсан */}

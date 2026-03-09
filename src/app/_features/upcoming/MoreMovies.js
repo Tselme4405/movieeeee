@@ -22,35 +22,53 @@ const ACCESS_TOKEN =
 export default function MoreMovies(props) {
   const { type } = props;
   const [movieData, setMovieData] = useState([]);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState([false]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
 
   const handleNext = () => {
-    setPage(page + 1);
+    setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
   };
+
   const handleBack = () => {
-    setPage(page - 1);
+    setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
   };
 
-  const getData = async () => {
-    setLoading(true);
-    const upComingMovieEndPoint = `${BASE_URL}/movie/${type}?language=en-US&page=${page}`;
-    const response = await fetch(upComingMovieEndPoint, {
-      headers: {
-        Authorization: `Bearer ${ACCESS_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-    });
-    const data = await response.json();
-
-    setTimeout(() => {
-      setLoading(false);
-    }, 5000);
-    setMovieData(data.results);
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
   };
+
   useEffect(() => {
+    setCurrentPage(1);
+  }, [type]);
+
+  useEffect(() => {
+    const getData = async () => {
+      setLoading(true);
+      try {
+        const upComingMovieEndPoint = `${BASE_URL}/movie/${type}?language=en-US&page=${currentPage}`;
+        const response = await fetch(upComingMovieEndPoint, {
+          headers: {
+            Authorization: `Bearer ${ACCESS_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+        });
+        const data = await response.json();
+
+        setMovieData(data.results || []);
+        setTotalPages(Math.max(1, Math.min(data.total_pages || 1, 500)));
+      } finally {
+        setLoading(false);
+      }
+    };
+
     getData();
-  }, [page]);
+  }, [currentPage, type]);
+
+  const visiblePages = Array.from(
+    new Set([currentPage - 1, currentPage, currentPage + 1]),
+  ).filter((pageNumber) => pageNumber > 0 && pageNumber <= totalPages);
+
   if (loading) {
     return (
       <div>
@@ -79,24 +97,47 @@ export default function MoreMovies(props) {
         <Pagination>
           <PaginationContent>
             <PaginationItem>
-              <PaginationPrevious href="#" onClick={handleBack} />
+              <PaginationPrevious
+                href="#"
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleBack();
+                }}
+                className={
+                  currentPage === 1 ? "pointer-events-none opacity-50" : ""
+                }
+              />
             </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">1</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#" isActive>
-                2
-              </PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">3</PaginationLink>
-            </PaginationItem>
+            {visiblePages.map((pageNumber) => (
+              <PaginationItem key={pageNumber}>
+                <PaginationLink
+                  href="#"
+                  isActive={currentPage === pageNumber}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    handlePageChange(pageNumber);
+                  }}
+                >
+                  {pageNumber}
+                </PaginationLink>
+              </PaginationItem>
+            ))}
             <PaginationItem>
               <PaginationEllipsis />
             </PaginationItem>
             <PaginationItem>
-              <PaginationNext href="#" onClick={handleNext} />
+              <PaginationNext
+                href="#"
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleNext();
+                }}
+                className={
+                  currentPage === totalPages
+                    ? "pointer-events-none opacity-50"
+                    : ""
+                }
+              />
             </PaginationItem>
           </PaginationContent>
         </Pagination>
